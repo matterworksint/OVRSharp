@@ -21,6 +21,8 @@ namespace OVRSharp
         public event EventHandler<VREvent_t> OnMouseMove;
         public event EventHandler<VREvent_t> OnMouseDown;
         public event EventHandler<VREvent_t> OnMouseUp;
+        public event EventHandler<VREvent_t> OnKeyboardClosed;
+        public event EventHandler<VREvent_t> OnKeyboardDone;
         public event EventHandler<VREvent_t> OnUnknown;
 
         public readonly string Key;
@@ -411,6 +413,41 @@ namespace OVRSharp
             AssertNoError(OpenVR.Overlay.SetOverlayFlag(_overlayHandle, flag, value));
         }
 
+        /// <summary>
+        /// Shows the VR keyboard. Use the OnKeyboard events to handle this
+        /// </summary>
+        /// 
+        /// <param name="description">Placeholder text</param>
+        /// <param name="length">Maximum characters to allow</param>
+        /// <param name="existingText">Existing text to pre-fill keyboard</param>
+        public void ShowKeyboard(string description, uint length, string existingText)
+        {
+            AssertNoError(OpenVR.Overlay.ShowKeyboardForOverlay(_overlayHandle, (int)EGamepadTextInputMode.k_EGamepadTextInputModeSubmit, (int)EGamepadTextInputLineMode.k_EGamepadTextInputLineModeSingleLine, (uint)EKeyboardFlags.KeyboardFlag_Modal, description, length, existingText, 0));
+
+            HmdVector2_t emptyVec = new HmdVector2_t();
+            emptyVec.v0 = 0;
+            emptyVec.v1 = 0;
+
+            HmdRect2_t avoidRect = new HmdRect2_t();
+            avoidRect.vTopLeft = emptyVec;
+            avoidRect.vBottomRight = emptyVec;
+
+            OpenVR.Overlay.SetKeyboardPositionForOverlay(_overlayHandle, avoidRect);
+        }
+
+        /// <summary>
+        /// Retreives the typed text on the VR keyboard
+        /// </summary>
+        /// <param name="maxLength">Maximum length of the string</param>
+        /// <returns>The text entered by the user</returns>
+        public string GetKeyboardText(uint maxLength)
+        {
+            var sb = new System.Text.StringBuilder((int)maxLength);
+            OpenVR.Overlay.GetKeyboardText(sb, maxLength);
+
+            return sb.ToString();
+        }
+
         private static void AssertNoError(EVROverlayError error)
         {
             if (error == EVROverlayError.None) return;
@@ -440,6 +477,12 @@ namespace OVRSharp
                         break;
                     case EVREventType.VREvent_MouseButtonUp:
                         OnMouseUp?.Invoke(this, evt);
+                        break;
+                    case EVREventType.VREvent_KeyboardClosed:
+                        OnKeyboardClosed?.Invoke(this, evt);
+                        break;
+                    case EVREventType.VREvent_KeyboardDone:
+                        OnKeyboardDone?.Invoke(this, evt);
                         break;
                     default:
                         OnUnknown?.Invoke(this, evt);
