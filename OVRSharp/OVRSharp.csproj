@@ -26,9 +26,23 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Content Include="openvr_api.dll">
-      <PackageCopyToOutput>true</PackageCopyToOutput>
+    <Content Include="lib/win64/openvr_api.dll">
+      <PackagePath>runtimes/win-x64/native</PackagePath>
+      <Pack>true</Pack>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>runtimes/win-x64/native/openvr_api.dll</Link>
+    </Content>
+    <Content Include="lib/linux64/libopenvr_api.so">
+      <PackagePath>runtimes/linux-x64/native</PackagePath>
+      <Pack>true</Pack>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>runtimes/linux-x64/native/libopenvr_api.so</Link>
+    </Content>
+    <Content Include="lib/linuxarm64/libopenvr_api.so">
+      <PackagePath>runtimes/linux-arm64/native</PackagePath>
+      <Pack>true</Pack>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>runtimes/linux-arm64/native/libopenvr_api.so</Link>
     </Content>
   </ItemGroup>
   
