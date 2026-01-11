@@ -9,11 +9,11 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <RepositoryType>git</RepositoryType>
     <PackageTags>openvr</PackageTags>
-    <Copyright>2020-2021 TJ Horner</Copyright>
+    <Copyright>2020-2021 TJ Horner; 2021-2026 Matterworks Interactive</Copyright>
     <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <Product>OVRSharp</Product>
-    <VersionPrefix>1.2.0</VersionPrefix>
+    <VersionPrefix>1.3.0</VersionPrefix>
     <VersionSuffix>$(VersionSuffix)</VersionSuffix>
   </PropertyGroup>
 
