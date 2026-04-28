@@ -234,6 +234,11 @@ namespace OVRSharp
         /// may not be longer than k_unVROverlayMaxNameLength
         /// including the terminating null.
         /// </param>
+        /// 
+        /// <param name="dashboardOverlay">
+        /// If the overlay should be a dashboard overlay or
+        /// a regular overlay that can be placed anywhere.
+        /// </param>
         public Overlay(string key, string name, bool dashboardOverlay = false)
         {
             if (OpenVR.Overlay == null)
