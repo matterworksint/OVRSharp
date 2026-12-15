@@ -214,6 +214,7 @@ namespace OVRSharp
         private readonly ulong _overlayHandle;
         private readonly ulong _thumbnailHandle;
         private Thread _pollThread;
+        private CancellationTokenSource _pollCancel;
 
         /// <summary>
         /// Instantiate a new OpenVR overlay with the specified key
@@ -289,7 +290,14 @@ namespace OVRSharp
         {
             if (_pollThread != null) return;
 
-            _pollThread = new Thread(Poll);
+            var cancel = new CancellationTokenSource();
+            _pollCancel = cancel;
+            // Background, so polling never blocks exit.
+            _pollThread = new Thread(() => Poll(cancel.Token))
+            {
+                IsBackground = true,
+                Name = "OVRSharp overlay poll",
+            };
             _pollThread.Start();
         }
 
@@ -304,6 +312,15 @@ namespace OVRSharp
         public void StopPolling()
         {
             if (_pollThread == null) return;
+
+            var thread = _pollThread;
+            var cancel = _pollCancel;
+            _pollThread = null;
+            _pollCancel = null;
+            cancel.Cancel();
+            // An event handler may stop polling itself.
+            if (thread != Thread.CurrentThread)
+                thread.Join(TimeSpan.FromSeconds(1));
         }
 
         /// <summary>
@@ -459,16 +476,16 @@ namespace OVRSharp
             throw new OpenVRSystemException<EVROverlayError>($"An error occurred within an Overlay. {error}", error);
         }
 
-        private void Poll()
+        private void Poll(CancellationToken cancel)
         {
-            while (true)
+            while (!cancel.IsCancellationRequested)
             {
                 var evt = new VREvent_t();
                 var size = (uint)System.Runtime.InteropServices.Marshal.SizeOf(typeof(VREvent_t));
 
                 if (!OpenVR.Overlay.PollNextOverlayEvent(_overlayHandle, ref evt, size))
                 {
-                    Thread.Sleep(PollingRate);
+                    cancel.WaitHandle.WaitOne(PollingRate);
                     continue;
                 };
 
